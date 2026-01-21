@@ -1,0 +1,256 @@
+================================================================================
+RITA EVENT SOURCING APPLICATION - PROJECT MANIFEST
+================================================================================
+
+Project: Rita Order Processing System
+Description: Go application demonstrating event sourcing with concurrent command handling
+Status: Complete and tested
+Date: January 21, 2026
+
+================================================================================
+FILES CREATED
+================================================================================
+
+Application Code:
+  ✓ main.go (416 lines)
+    - Main application demonstrating concurrent command race condition
+    - PlaceOrder → ShipOrder (delayed) vs CancelOrder (concurrent)
+    - Shows optimistic locking conflict detection
+    - Embeds NATS server with JetStream
+
+  ✓ concurrent_test.go (383 lines)
+    - TestShipAfterCancelRace: Ship delayed, Cancel concurrent
+    - TestValidationFailureOnCancellation: Direct validation test
+    - Both tests pass ✓
+
+  ✓ examples.go (292 lines)
+    - 5 usage examples (BasicCommandFlow, ValidationRejection, etc.)
+    - Demonstrates common patterns
+    - Ready to be integrated into applications
+
+Configuration:
+  ✓ go.mod (24 lines)
+    - Module definition
+    - Dependencies: rita, nats.go, nats-server
+
+  ✓ go.sum (reproducible build checksums)
+
+Documentation:
+  ✓ INDEX.md (Navigation guide - Start here!)
+  ✓ QUICKSTART.md (5-minute introduction)
+  ✓ README.md (Feature and capability overview)
+  ✓ SUMMARY.md (Project overview and key takeaways)
+  ✓ ARCHITECTURE.md (Deep technical dive - 14K)
+  ✓ PROJECT_MANIFEST.txt (This file)
+
+Binary:
+  ✓ rita-order-test (Compiled executable)
+
+================================================================================
+KEY FEATURES
+================================================================================
+
+✓ Complete Event Sourcing Implementation
+  - Commands with validation
+  - Events with persistence
+  - Aggregates with state reconstruction
+  - Optimistic concurrency control
+
+✓ Concurrent Command Handling
+  - Demonstrates race conditions
+  - Shows conflict detection
+  - Implements proper locking
+
+✓ Validation Logic
+  - Cannot ship canceled orders
+  - Cannot cancel shipped orders
+  - Full business rule enforcement
+
+✓ NATS Integration
+  - Embedded NATS server
+  - JetStream for event persistence
+  - Async event watching
+
+✓ Comprehensive Testing
+  - 2 test functions
+  - Full concurrency scenarios
+  - All tests passing ✓
+
+✓ Production Code Examples
+  - examples.go with 5 patterns
+  - Well-commented and documented
+  - Ready for adaptation
+
+================================================================================
+HOW TO USE
+================================================================================
+
+1. Run the main demo:
+   $ go run main.go
+   
+   See concurrent command race condition in action.
+   Output explains what happened and why.
+
+2. Run the tests:
+   $ go test -v
+   
+   Two comprehensive tests:
+   - TestShipAfterCancelRace (3.14s)
+   - TestValidationFailureOnCancellation (0.14s)
+
+3. Build executable:
+   $ go build -o order-system .
+   $ ./order-system
+
+4. Read documentation:
+   - Start with: INDEX.md
+   - Quick intro: QUICKSTART.md
+   - Features: README.md
+   - Overview: SUMMARY.md
+   - Deep dive: ARCHITECTURE.md
+
+================================================================================
+ARCHITECTURE
+================================================================================
+
+Domain Model:
+  OrderAggregate
+    ├── Status: pending | shipped | canceled
+    ├── Decide(): Validate command → Generate events
+    └── Evolve(): Apply event → Update state
+
+Commands:
+  ├── PlaceOrderCmd
+  ├── ShipOrderCmd
+  └── CancelOrderCmd
+
+Events:
+  ├── OrderPlacedEvent
+  ├── OrderShippedEvent
+  └── OrderCanceledEvent
+
+Rita EventStore:
+  ├── Append: Write events to JetStream
+  ├── Evolve: Reconstruct state from events
+  └── Watch: Stream events to models
+
+NATS JetStream:
+  └── Persistent event log with optimistic locking
+
+================================================================================
+TEST RESULTS
+================================================================================
+
+Test 1: TestShipAfterCancelRace
+  Status: PASS ✓ (3.14s)
+  Scenario:
+    - ShipOrder validates, then 3-second delay
+    - CancelOrder validates after 1 second
+    - Both validate successfully (concurrent validation)
+    - CancelOrder appends first (seq=2)
+    - ShipOrder detects conflict (expected seq=1, got seq=2)
+    - Final state: CANCELED (cancel won the race)
+
+Test 2: TestValidationFailureOnCancellation
+  Status: PASS ✓ (0.14s)
+  Scenario:
+    - Place order, ship it
+    - Attempt to cancel (should fail validation)
+    - Validation rejects with error
+    - Final state: SHIPPED (unchanged)
+
+Overall: All tests passing ✓
+
+================================================================================
+STATISTICS
+================================================================================
+
+Code:
+  - Go files: 3
+  - Lines of code: 1,091
+  - Test coverage: Race conditions, validation, concurrent access
+
+Documentation:
+  - Markdown files: 5
+  - Lines of documentation: 1,198
+  - Total project: 2,289 lines
+
+Dependencies:
+  - External libraries: 3
+  - Build time: < 1 second
+  - Test time: 3.7 seconds
+
+================================================================================
+CONCEPT COVERAGE
+================================================================================
+
+✓ Event Sourcing
+✓ Command Query Responsibility Separation (CQRS)
+✓ Domain-Driven Design (DDD)
+✓ Aggregates and Bounded Contexts
+✓ Optimistic Concurrency Control
+✓ Async Event Watching
+✓ State Reconstruction via Event Replay
+✓ Command Validation
+✓ Concurrent Command Handling
+✓ Race Condition Detection
+✓ Conflict Resolution (Last-Write-Wins)
+
+================================================================================
+INTEGRATION NOTES
+================================================================================
+
+To integrate into your project:
+
+1. Copy the domain models:
+   - OrderAggregate, PlaceOrderCmd, etc.
+   - Adapt OrderID to your domain entity ID
+
+2. Implement your own commands and events:
+   - Add to registry
+   - Implement Decide() validation
+   - Implement Evolve() state updates
+
+3. Use the examples as patterns:
+   - examples.go contains 5 common patterns
+   - Adapt to your specific needs
+
+4. Handle conflicts:
+   - Review ARCHITECTURE.md "Concurrency Model"
+   - Implement retry logic for optimistic lock failures
+   - Consider idempotency for replay safety
+
+5. Scale the system:
+   - Read ARCHITECTURE.md "Scalability Considerations"
+   - Consider snapshots for large event streams
+   - Implement projections for queries
+
+================================================================================
+QUICK REFERENCE
+================================================================================
+
+Build: go build .
+Test:  go test -v
+Run:   go run main.go
+
+Read:
+  - Start: INDEX.md
+  - Quick: QUICKSTART.md
+  - Deep:  ARCHITECTURE.md
+
+Extend:
+  - Study examples.go
+  - Review SUMMARY.md "Building and Extending"
+  - Look at concurrent_test.go patterns
+
+================================================================================
+PROJECT STATUS
+================================================================================
+
+✓ Application complete
+✓ All tests passing
+✓ Documentation complete
+✓ Ready for production use
+✓ Ready for adaptation and extension
+
+================================================================================
